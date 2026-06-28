@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Birthday Dinner Invitation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --pink: #f1abc2;
+      --deep-pink: #a62a61;
+      --green: #2f9e44;
+      --red: #bf2d3c;
+      --ink: #302a35;
+      --yes-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 24% 18%, rgba(255, 255, 255, 0.38), transparent 24rem),
+        radial-gradient(circle at 82% 78%, rgba(187, 58, 108, 0.20), transparent 20rem),
+        linear-gradient(135deg, #efb0c6 0%, var(--pink) 48%, #e99cb8 100%);
+      color: var(--ink);
+    }
+
+    main {
+      width: min(94vw, 720px);
+      min-height: min(88svh, 580px);
+      display: grid;
+      place-items: center;
+      padding: max(22px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .screen {
+      width: 100%;
+      display: grid;
+      justify-items: center;
+    }
+
+    .question,
+    .result-title {
+      margin: 0 0 clamp(18px, 5vw, 30px);
+      color: var(--deep-pink);
+      font-size: clamp(1.28rem, 5.2vw, 2.45rem);
+      line-height: 1.35;
+      font-weight: 800;
+      text-wrap: balance;
+      text-shadow: 0 3px 12px rgba(132, 33, 78, 0.18);
+      letter-spacing: 0;
+    }
+
+    .heart {
+      display: inline-block;
+      margin-left: 0.2em;
+      color: #c72973;
+      transform: rotate(-9deg);
+      animation: pulse 1.45s ease-in-out infinite;
+    }
+
+    .character,
+    .result-art {
+      width: min(56vw, 260px);
+      min-width: 150px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(87, 26, 58, 0.16));
+    }
+
+    .character {
+      animation: float 3.2s ease-in-out infinite;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .character.swap {
+      opacity: 0.18;
+      transform: translateY(4px) scale(0.96);
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(12px, 4vw, 24px);
+      margin-top: clamp(18px, 5vw, 30px);
+      min-height: 72px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      min-width: 112px;
+      min-height: 48px;
+      padding: 0 24px;
+      color: white;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 7px 14px rgba(87, 26, 58, 0.2);
+      transition: box-shadow 160ms ease, opacity 180ms ease, filter 180ms ease, transform 220ms ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover {
+      box-shadow: 0 7px 14px rgba(87, 26, 58, 0.2);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(255, 255, 255, 0.9);
+      outline-offset: 4px;
+    }
+
+    .yes {
+      background: linear-gradient(180deg, #45c260, var(--green));
+      transform: scale(var(--yes-scale));
+      transform-origin: center;
+    }
+
+    .no {
+      background: linear-gradient(180deg, #cf3b4a, var(--red));
+    }
+
+    .no.locked {
+      opacity: 0.56;
+      cursor: not-allowed;
+      filter: grayscale(0.18);
+    }
+
+    .result-screen {
+      min-height: min(78svh, 520px);
+      align-content: center;
+      gap: clamp(10px, 3vw, 18px);
+    }
+
+    .result-title {
+      margin-bottom: clamp(8px, 3vw, 18px);
+    }
+
+    .result-copy {
+      margin: 0;
+      color: #9a2b5d;
+      font-size: clamp(1.02rem, 3.7vw, 1.3rem);
+      line-height: 1.45;
+      font-weight: 800;
+      text-wrap: balance;
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .piece {
+      position: absolute;
+      top: -32px;
+      left: var(--x);
+      color: var(--c);
+      font-size: var(--s);
+      opacity: 0.95;
+      animation: fall var(--d) ease-in forwards;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: rotate(-9deg) scale(1); }
+      50% { transform: rotate(-9deg) scale(1.18); }
+    }
+
+    @keyframes fall {
+      0% { transform: translate3d(0, -32px, 0) rotate(0deg); }
+      100% { transform: translate3d(var(--drift), 112vh, 0) rotate(var(--r)); opacity: 0; }
+    }
+
+    @media (max-width: 460px) {
+      main {
+        min-height: 82svh;
+      }
+
+      .buttons {
+        flex-direction: column;
+        min-height: 132px;
+      }
+
+      button {
+        width: min(74vw, 260px);
+        min-height: 52px;
+        font-size: 1.08rem;
+      }
+
+      .character,
+      .result-art {
+        width: min(74vw, 260px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="誕生日祝いのご飯への招待">
+    <section class="screen invite-screen">
+      <h1 class="question">誕生日祝いのご飯食べに行きませんか？<span class="heart">♥</span></h1>
+      <img class="character" alt="中央のキャラクター" id="characterImage">
+      <div class="buttons">
+        <button class="yes" type="button">はい。</button>
+        <button class="no" type="button">ごめんね</button>
+      </div>
+    </section>
+
+    <section class="screen result-screen" hidden>
+      <h2 class="result-title">そういうと思ってた！<span class="heart">🎉</span></h2>
+      <img class="result-art" alt="喜んでいるキャラクター" id="resultImage">
+      <p class="result-copy">楽しいご飯にしようね♪</p>
+    </section>
+  </main>
+
+  <div class="confetti" aria-hidden="true"></div>
+  <audio id="bgm" loop preload="auto"></audio>
+
+  <script>
+    const yesButton = document.querySelector(".yes");
+    const noButton = document.querySelector(".no");
+    const inviteScreen = document.querySelector(".invite-screen");
+    const resultScreen = document.querySelector(".result-screen");
+    const confetti = document.querySelector(".confetti");
+    const characterImage = document.querySelector("#characterImage");
+    const resultImage = document.querySelector("#resultImage");
+    const bgmAudio = document.querySelector("#bgm");
+
+    const customBgmSrc = "assets/bgm.mp3";
+    const customCharacterImages = [
+      "assets/character-1.gif",
+      "assets/character-2.gif",
+      "assets/character-3.gif",
+      "assets/character-4.gif"
+    ];
+    const resultImageSrc = "assets/character-5.gif";
+    const noButtonLabels = ["本当に？", "お願い。。", "ほんとにお願い。"];
+
+    let noCount = 0;
+    let accepted = false;
+
+    characterImage.src = customCharacterImages[0];
+    resultImage.src = resultImageSrc;
+    bgmAudio.src = customBgmSrc;
+
+    function changeCharacter(index) {
+      characterImage.classList.add("swap");
+      window.setTimeout(() => {
+        characterImage.src = customCharacterImages[index];
+        characterImage.classList.remove("swap");
+      }, 130);
+    }
+
+    function setYesScale() {
+      const scale = Math.min(1 + noCount * 0.34, 2.05);
+      document.documentElement.style.setProperty("--yes-scale", scale);
+      if (noCount >= noButtonLabels.length) {
+        noButton.classList.add("locked");
+        noButton.disabled = true;
+      }
+    }
+
+    function startBgm() {
+      if (bgmAudio.paused) {
+        bgmAudio.volume = 0.34;
+        bgmAudio.play().catch(() => {});
+      }
+    }
+
+    function burstHearts() {
+      confetti.replaceChildren();
+      const icons = ["♥", "♡", "🎉", "💗", "💕"];
+      const colors = ["#c72973", "#ff6f91", "#f8b400", "#8f2756", "#ffffff"];
+      for (let i = 0; i < 72; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "piece";
+        piece.textContent = icons[Math.floor(Math.random() * icons.length)];
+        piece.style.setProperty("--x", Math.random() * 100 + "vw");
+        piece.style.setProperty("--c", colors[Math.floor(Math.random() * colors.length)]);
+        piece.style.setProperty("--s", 16 + Math.random() * 18 + "px");
+        piece.style.setProperty("--d", 2.4 + Math.random() * 1.9 + "s");
+        piece.style.setProperty("--drift", (Math.random() * 180 - 90) + "px");
+        piece.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+        confetti.appendChild(piece);
+      }
+    }
+
+    noButton.addEventListener("click", () => {
+      if (accepted || noButton.disabled) return;
+      startBgm();
+      changeCharacter(Math.min(noCount + 1, customCharacterImages.length - 1));
+      noButton.textContent = noButtonLabels[Math.min(noCount, noButtonLabels.length - 1)];
+      noCount += 1;
+      setYesScale();
+    });
+
+    yesButton.addEventListener("click", () => {
+      accepted = true;
+      startBgm();
+      inviteScreen.hidden = true;
+      resultScreen.hidden = false;
+      burstHearts();
+    });
+  </script>
+</body>
+</html>
